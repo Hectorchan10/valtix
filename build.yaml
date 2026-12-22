@@ -1,0 +1,18 @@
+builders:
+  valtix:
+    import: "package:valtix/builder.dart"
+    builder_factories: ["valtixBuilder"]
+    build_extensions: {".dart": [".valtix.dart"]}
+    auto_apply: dependents
+    build_to: source
+
+targets:
+  $default:
+    builders:
+      valtix|valtix:
+        generate_for:
+          include:
+            - lib/**.dart
+            - example/**.dart
+            - test/**.dart
+            - bin/**.dart
