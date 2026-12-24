@@ -9,6 +9,7 @@ import '../rule_context.dart';
 class Different extends Rule {
   final String field;
 
+  /// Creates a [Different] rule.
   const Different(this.field, {super.message});
 
   @override

@@ -34,6 +34,7 @@ class FieldValidation {
   /// duplicating it if already present).
   final bool isRequired;
 
+  /// Creates a [FieldValidation].
   const FieldValidation({
     required this.name,
     required this.value,

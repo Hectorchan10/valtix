@@ -15,6 +15,7 @@ import '../rule_context.dart';
 class Max extends Rule {
   final num max;
 
+  /// Creates a [Max] rule.
   const Max(this.max, {super.message});
 
   @override

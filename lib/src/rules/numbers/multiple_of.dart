@@ -10,6 +10,7 @@ import '../rule_context.dart';
 class MultipleOf extends Rule {
   final num factor;
 
+  /// Creates a [MultipleOf] rule.
   const MultipleOf(this.factor, {super.message});
 
   @override

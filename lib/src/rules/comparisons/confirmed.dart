@@ -12,6 +12,7 @@ import '../rule_context.dart';
 class Confirmed extends Rule {
   final String? confirmationField;
 
+  /// Creates a [Confirmed] rule.
   const Confirmed({this.confirmationField, super.message});
 
   @override

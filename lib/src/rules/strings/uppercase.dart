@@ -7,6 +7,7 @@ import '../rule_context.dart';
 ///
 /// Returns `true` for `null`, `false` for non-string values.
 class Uppercase extends Rule {
+  /// Creates a [Uppercase] rule.
   const Uppercase({super.message});
 
   @override

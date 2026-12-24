@@ -19,6 +19,7 @@ abstract class Rule {
   /// Optional custom message provided at rule instantiation.
   final String? customMessage;
 
+  /// Creates a rule with an optional custom [message].
   const Rule({String? message}) : customMessage = message;
 
   /// Stable identifier for this rule (e.g. `required`, `min`, `email`).

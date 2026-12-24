@@ -16,6 +16,7 @@ class Between extends Rule {
   final num min;
   final num max;
 
+  /// Creates a [Between] rule.
   const Between(this.min, this.max, {super.message});
 
   @override

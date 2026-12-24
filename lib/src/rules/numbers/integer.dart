@@ -8,6 +8,7 @@ import '../rule_context.dart';
 /// Accepts [int] values and [num] values with no fractional part.
 /// Does not accept numeric strings. Returns `true` for `null`.
 class Integer extends Rule {
+  /// Creates a [Integer] rule.
   const Integer({super.message});
 
   @override

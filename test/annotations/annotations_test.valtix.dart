@@ -17,14 +17,12 @@ class _$RegisterDataValtixAdapter extends ValtixAdapter<RegisterData> {
         name: 'name',
         value: model.name,
         rules: const <Rule>[Min(3), Max(50)],
-
         isRequired: true,
       ),
       FieldValidation(
         name: 'email',
         value: model.email,
         rules: const <Rule>[Email()],
-
         isRequired: true,
       ),
       FieldValidation(
@@ -33,7 +31,6 @@ class _$RegisterDataValtixAdapter extends ValtixAdapter<RegisterData> {
         rules: const <Rule>[
           Min(8, message: 'La contraseña debe tener al menos :min caracteres.'),
         ],
-
         isRequired: true,
       ),
     ];
@@ -42,14 +39,27 @@ class _$RegisterDataValtixAdapter extends ValtixAdapter<RegisterData> {
 
 const registerDataValtixAdapter = _$RegisterDataValtixAdapter();
 
+/// Registers the generated [ValtixAdapter] for [RegisterData].
+///
+/// This is optional. The generated extension methods do not require
+/// registration, but `Valtix.validate<RegisterData>(...)` does.
+void registerRegisterDataValtixAdapter() {
+  Valtix.registerAdapter<RegisterData>(registerDataValtixAdapter);
+}
+
 extension RegisterDataValtixValidation on RegisterData {
+  /// The validation schema for this instance (generated).
   List<FieldValidation> get $valtixFields =>
       registerDataValtixAdapter.fieldsOf(this);
 
+  /// Validates this instance using generated Valtix rules.
   Future<ValidationResult> validate({ValidationOptions? options}) {
     return Valtix.validateFields($valtixFields, options: options);
   }
 
+  /// Synchronously validates this instance using generated Valtix rules.
+  ///
+  /// Throws [StateError] if any rule is async.
   ValidationResult validateSync({ValidationOptions? options}) {
     return Valtix.validateFieldsSync($valtixFields, options: options);
   }

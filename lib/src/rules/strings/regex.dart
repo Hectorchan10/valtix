@@ -13,6 +13,7 @@ class Regex extends Rule {
   final bool dotAll;
   final bool unicode;
 
+  /// Creates a [Regex] rule.
   const Regex(
     this.pattern, {
     this.caseSensitive = true,
@@ -22,13 +23,22 @@ class Regex extends Rule {
     super.message,
   });
 
-  RegExp get _regExp => RegExp(
-    pattern,
-    caseSensitive: caseSensitive,
-    multiLine: multiLine,
-    dotAll: dotAll,
-    unicode: unicode,
-  );
+  static final Map<String, RegExp> _cache = <String, RegExp>{};
+
+  RegExp get _regExp {
+    final key =
+        '$pattern\x00$caseSensitive\x00$multiLine\x00$dotAll\x00$unicode';
+    return _cache.putIfAbsent(
+      key,
+      () => RegExp(
+        pattern,
+        caseSensitive: caseSensitive,
+        multiLine: multiLine,
+        dotAll: dotAll,
+        unicode: unicode,
+      ),
+    );
+  }
 
   @override
   String get name => 'regex';

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../version.dart';
 import 'locale_generator.dart';
 import 'part_preparer.dart';
 
@@ -40,6 +41,11 @@ class _ValtixCli {
   Future<int> run() async {
     final command = args.isEmpty ? 'help' : args.first;
     final rest = args.length > 1 ? args.sublist(1) : <String>[];
+
+    if (command == '--version' || command == '-v') {
+      out.writeln('valtix $valtixVersion');
+      return 0;
+    }
 
     if (_hasHelp(rest) ||
         command == 'help' ||
@@ -348,13 +354,19 @@ class _ValtixCli {
 
   Future<int> _runBuildRunner(List<String> args) async {
     out.writeln('\nRunning: dart run build_runner ${args.join(' ')}');
-    final process = await Process.start(
-      'dart',
-      ['run', 'build_runner', ...args],
-      mode: ProcessStartMode.inheritStdio,
-      workingDirectory: workingDirectory,
-    );
-    return process.exitCode;
+    try {
+      final process = await Process.start(
+        'dart',
+        ['run', 'build_runner', ...args],
+        mode: ProcessStartMode.inheritStdio,
+        workingDirectory: workingDirectory,
+      );
+      return await process.exitCode;
+    } on ProcessException catch (e) {
+      err.writeln('Failed to run build_runner: ${e.message}');
+      err.writeln('Make sure build_runner is installed in dev_dependencies.');
+      return 1;
+    }
   }
 
   Directory _localesDir() {

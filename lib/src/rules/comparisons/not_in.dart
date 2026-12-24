@@ -9,6 +9,7 @@ import '../rule_context.dart';
 class NotIn extends Rule {
   final List<Object?> disallowed;
 
+  /// Creates a [NotIn] rule.
   const NotIn(this.disallowed, {super.message});
 
   @override

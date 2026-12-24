@@ -9,6 +9,7 @@ import '../rule_context.dart';
 class In extends Rule {
   final List<Object?> allowed;
 
+  /// Creates a [In] rule.
   const In(this.allowed, {super.message});
 
   @override

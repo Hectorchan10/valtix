@@ -7,6 +7,7 @@ import '../rule_context.dart';
 ///
 /// Returns `true` for `null`, `false` for non-string or empty strings.
 class Alpha extends Rule {
+  /// Creates a [Alpha] rule.
   const Alpha({super.message});
 
   static final RegExp _pattern = RegExp(r'^[a-zA-Z]+$');

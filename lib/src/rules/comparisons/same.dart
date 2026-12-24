@@ -9,6 +9,7 @@ import '../rule_context.dart';
 class Same extends Rule {
   final String field;
 
+  /// Creates a [Same] rule.
   const Same(this.field, {super.message});
 
   @override

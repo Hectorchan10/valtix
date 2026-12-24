@@ -15,6 +15,7 @@ import '../rule_context.dart';
 class Min extends Rule {
   final num min;
 
+  /// Creates a [Min] rule.
   const Min(this.min, {super.message});
 
   @override

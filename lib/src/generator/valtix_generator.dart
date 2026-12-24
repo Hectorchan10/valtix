@@ -60,12 +60,12 @@ class ValtixGenerator extends Generator {
           : _labelSource(validateAnn);
       final labelExpr = labelSource == null ? '' : 'label: $labelSource,';
 
+      final labelLine = labelExpr.isEmpty ? '' : '\n        $labelExpr';
       fieldEntries.add('''
       FieldValidation(
         name: '$name',
         value: model.$name,
-        rules: $rulesSource,
-        $labelExpr
+        rules: $rulesSource,$labelLine
         isRequired: $isRequired,
       )''');
     }
@@ -86,13 +86,27 @@ $fieldsList
 
 const ${_lc(className)}ValtixAdapter = $adapterName();
 
-extension ${className}ValtixValidation on $className {
-  List<FieldValidation> get \$valtixFields => ${_lc(className)}ValtixAdapter.fieldsOf(this);
+/// Registers the generated [ValtixAdapter] for [$className].
+///
+/// This is optional. The generated extension methods do not require
+/// registration, but `Valtix.validate<$className>(...)` does.
+void register${className}ValtixAdapter() {
+  Valtix.registerAdapter<$className>(${_lc(className)}ValtixAdapter);
+}
 
+extension ${className}ValtixValidation on $className {
+  /// The validation schema for this instance (generated).
+  List<FieldValidation> get \$valtixFields =>
+      ${_lc(className)}ValtixAdapter.fieldsOf(this);
+
+  /// Validates this instance using generated Valtix rules.
   Future<ValidationResult> validate({ValidationOptions? options}) {
     return Valtix.validateFields(\$valtixFields, options: options);
   }
 
+  /// Synchronously validates this instance using generated Valtix rules.
+  ///
+  /// Throws [StateError] if any rule is async.
   ValidationResult validateSync({ValidationOptions? options}) {
     return Valtix.validateFieldsSync(\$valtixFields, options: options);
   }

@@ -9,6 +9,7 @@ import '../rule_context.dart';
 /// Uses [jsonDecode] for verification. Returns `true` for `null`.
 /// Returns `false` for non-string values or invalid JSON.
 class Json extends Rule {
+  /// Creates a [Json] rule.
   const Json({super.message});
 
   @override

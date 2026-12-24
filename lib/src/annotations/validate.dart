@@ -14,5 +14,6 @@ class Validate {
   /// Optional human-friendly attribute name for error messages.
   final String? label;
 
+  /// Creates a [Validate] annotation.
   const Validate(this.rules, {this.label});
 }

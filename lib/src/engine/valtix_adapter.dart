@@ -4,6 +4,7 @@ import 'field_validation.dart';
 ///
 /// Generated code implements this interface for annotated models.
 abstract class ValtixAdapter<T> {
+  /// Creates a [ValtixAdapter].
   const ValtixAdapter();
 
   /// Returns the field validations for [model].

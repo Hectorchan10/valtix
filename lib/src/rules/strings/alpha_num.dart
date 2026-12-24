@@ -7,6 +7,7 @@ import '../rule_context.dart';
 ///
 /// Returns `true` for `null`, `false` for non-string values.
 class AlphaNum extends Rule {
+  /// Creates a [AlphaNum] rule.
   const AlphaNum({super.message});
 
   static final RegExp _pattern = RegExp(r'^[a-zA-Z0-9]+$');

@@ -8,6 +8,7 @@ import '../rule_context.dart';
 /// Accepts canonical 8-4-4-4-12 hexadecimal format, case-insensitive.
 /// Returns `true` for `null`, `false` for non-string values.
 class Uuid extends Rule {
+  /// Creates a [Uuid] rule.
   const Uuid({super.message});
 
   static final RegExp _pattern = RegExp(

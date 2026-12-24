@@ -8,6 +8,7 @@ import '../rule_context.dart';
 /// Accepts [num] values and strings that can be parsed with [num.tryParse].
 /// Returns `true` for `null`.
 class Numeric extends Rule {
+  /// Creates a [Numeric] rule.
   const Numeric({super.message});
 
   @override

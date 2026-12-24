@@ -19,10 +19,10 @@ part 'user.valtix.dart';
 
 @Valtix()
 class User {
-  @Validate([Required(), Min(3), Max(50)])
+  @Validate([Min(3), Max(50)])
   final String name;
 
-  @Validate([Required(), Email()])
+  @Validate([Email()])
   final String email;
 
   @Validate([Min(8, message: 'The password must have at least :min characters.')])
@@ -35,8 +35,8 @@ class User {
 Notes:
 - Do not manually edit `*.valtix.dart`.
 - Add `part '<file>.valtix.dart';` or run `dart run valtix prepare`.
-- Non-nullable required constructor params are auto-treated as required.
-- Nullable fields are not auto-required.
+- Non-nullable required constructor params are auto-treated as required (do not write `Required()` for them).
+- Nullable/optional fields are not auto-required; use `Required()` only when you explicitly need the rule.
 
 ## Generate / CLI
 
@@ -68,7 +68,6 @@ Per-call options:
 ```dart
 await user.validate(
   options: const ValidationOptions(
-    locale: 'es',
     stopOnFirstError: true,
     only: ['email'],
     except: ['name'],
@@ -76,7 +75,8 @@ await user.validate(
 );
 ```
 
-If both `only` and `except` are set: both apply (`only` narrows, `except` excludes).
+- `stopOnFirstError`: stops at the first failing rule (no further rules/fields are evaluated).
+- If both `only` and `except` are set: both apply (`only` narrows, `except` excludes).
 
 ## Built-in rules
 
@@ -177,7 +177,7 @@ class StrongPassword extends Rule {
   String get name => 'strong_password';
 
   @override
-  String get message => 'Weak password.';
+  String get message => 'The :attribute field is too weak.';
 
   @override
   bool validate(Object? value, {RuleContext? context}) {
@@ -192,21 +192,43 @@ class StrongPassword extends Rule {
 Use directly in annotations: `@Validate([Min(8), StrongPassword()])`.
 For async rules, return `Future<bool>` (use `validate()` not `validateSync()`).
 
+Localize the message in the locale JSON using the rule `name` as key (the JSON must still include all built-in keys):
+
+```json
+{
+  "required": "O campo :attribute é obrigatório.",
+  "strong_password": "O campo :attribute deve conter maiúscula, minúscula e número."
+}
+```
+
+For built-in locales, override with `globalMessages: {'strong_password': '...'}`.
+
 ## Messages / localization
 
 Priority: inline rule message > global message > locale translation > rule default.
 
 ```dart
 Valtix.configure(
-  locale: 'en',
-  globalMessages: {'required': 'The :attribute field is required.'},
+  locale: 'pt',
+  messagesJson: jsonString, // web + IO
+  // messagesPath: 'config/pt_messages.json', // solo IO (no web)
 );
 ```
 
-Per-call locale (no global mutation):
+`messagesJson`/`messagesPath` (opcionales) cargan un JSON de idioma custom. El JSON debe incluir **todos** los mensajes built-in (puede incluir claves extra para reglas custom). `messagesPath` no está soportado en web. `globalMessages` sigue disponible para overrides puntuales.
 
-```dart
-await user.validate(options: const ValidationOptions(locale: 'es'));
-```
+La configuración de locale es global (por `Valtix.configure(locale: ...)`).
 
 Placeholders: `:attribute`, `:min`, `:max`, `:other`, `:value`, and rule parameters.
+
+Reset helpers: `Valtix.resetMessages()`, `Valtix.resetAdapters()`, `Valtix.resetRegistry()`, `Valtix.reset()`.
+
+## Generated adapter registration
+
+The generated extension is the primary API. Generated code also includes
+`registerXValtixAdapter()` for the generic `Valtix.validate<X>(...)` path:
+
+```dart
+registerUserValtixAdapter();
+final result = await Valtix.validate(user);
+```

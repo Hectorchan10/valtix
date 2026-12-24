@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../engine/field_validation.dart';
 import '../engine/validation_engine.dart';
 import '../engine/valtix_adapter.dart';
@@ -6,6 +8,7 @@ import '../engine/validation_options.dart';
 import '../localization/built_in_messages.dart';
 import '../localization/message_resolver.dart';
 import '../localization/messages.dart';
+import '../localization/messages_loader.dart';
 import '../registry/rule_registry.dart';
 import '../results/validation_result.dart';
 import '../rules/rule.dart';
@@ -57,10 +60,20 @@ class Valtix {
   /// If [locale] is provided and [messages] is omitted, Valtix will use
   /// built-in messages for that locale when available (`en`, `es`).
   ///
+  /// [messagesJson] loads a custom locale messages bundle from a JSON string
+  /// (object of `ruleName: message`). Works on all platforms (including web).
+  ///
+  /// [messagesPath] loads the same JSON from a file path (Dart/Flutter IO only;
+  /// not supported on web). Optional and intended for custom languages.
+  ///
+  /// For custom locale bundles, the JSON must define all built-in message keys.
+  ///
   /// [options] sets default validation options (e.g. `stopOnFirstError`).
   /// Per-call options override these defaults.
   static void configure({
     ValtixMessages? messages,
+    String? messagesJson,
+    String? messagesPath,
     Map<String, String>? globalMessages,
     String? locale,
     ValidationOptions? options,
@@ -68,13 +81,30 @@ class Valtix {
     if (locale != null) {
       _locale = locale;
     }
-    if (messages != null) {
-      _messages = messages;
-    } else if (locale != null) {
+
+    ValtixMessages? resolvedMessages = messages;
+    if (resolvedMessages == null && messagesJson != null) {
+      resolvedMessages = _loadMessagesFromJson(
+        messagesJson,
+        locale: locale,
+        source: 'messagesJson',
+      );
+    } else if (resolvedMessages == null && messagesPath != null) {
+      final content = readMessagesFile(messagesPath);
+      resolvedMessages = _loadMessagesFromJson(
+        content,
+        locale: locale,
+        source: messagesPath,
+      );
+    } else if (resolvedMessages == null && locale != null) {
       final builtIn = ValtixBuiltInMessages.forLocale(locale);
       if (builtIn != null) {
-        _messages = builtIn;
+        resolvedMessages = builtIn;
       }
+    }
+
+    if (resolvedMessages != null) {
+      _messages = resolvedMessages;
     }
     if (globalMessages != null) {
       _globalMessages = Map.unmodifiable(globalMessages);
@@ -84,7 +114,41 @@ class Valtix {
     }
   }
 
+  static ValtixMessages _loadMessagesFromJson(
+    String content, {
+    String? locale,
+    required String source,
+  }) {
+    final decoded = jsonDecode(content);
+    if (decoded is! Map) {
+      throw FormatException(
+        'Messages JSON must be an object (source: $source).',
+      );
+    }
+
+    final messages = <String, String>{};
+    for (final entry in decoded.entries) {
+      final value = entry.value;
+      if (value is String) {
+        messages['${entry.key}'] = value;
+      }
+    }
+
+    final requiredKeys = ValtixBuiltInMessages.en.messages.keys.toSet();
+    final missing = requiredKeys.difference(messages.keys.toSet()).toList()
+      ..sort();
+    if (missing.isNotEmpty) {
+      throw FormatException(
+        'Messages JSON is missing required keys: ${missing.join(', ')} (source: $source).',
+      );
+    }
+
+    return ValtixMessages(messages, locale: locale);
+  }
+
   /// Resets global message/option configuration to defaults.
+  ///
+  /// This also resets default [ValidationOptions].
   static void resetMessages() {
     _messages = ValtixBuiltInMessages.en;
     _globalMessages = const {};
@@ -125,6 +189,18 @@ class Valtix {
   /// Removes all registered adapters (useful in tests).
   static void resetAdapters() {
     _adapters.clear();
+  }
+
+  /// Removes all registered custom rules.
+  static void resetRegistry() {
+    _registry.clear();
+  }
+
+  /// Resets global configuration, adapters, and custom rule registry.
+  static void reset() {
+    resetMessages();
+    resetAdapters();
+    resetRegistry();
   }
 
   /// Validates a model using a generated schema or registered/explicit adapter.
@@ -181,7 +257,6 @@ class Valtix {
       resolver:
           resolver ??
           _resolverFor(
-            options: effectiveOptions,
             localeMessages: localeMessages,
             globalMessages: globalMessages,
           ),
@@ -203,7 +278,6 @@ class Valtix {
       resolver:
           resolver ??
           _resolverFor(
-            options: effectiveOptions,
             localeMessages: localeMessages,
             globalMessages: globalMessages,
           ),
@@ -218,7 +292,7 @@ class Valtix {
     if (model is ValtixSchema) {
       return (model as ValtixSchema).$valtixFields;
     }
-    final resolved = adapter ?? adapterFor<T>();
+    final resolved = adapter ?? adapterFor<T>() ?? _adapters[model.runtimeType];
     if (resolved == null) {
       throw StateError(
         'No ValtixAdapter registered for type $T. '
@@ -235,20 +309,12 @@ class Valtix {
   }
 
   static MessageResolver _resolverFor({
-    required ValidationOptions options,
     ValtixMessages? localeMessages,
     Map<String, String>? globalMessages,
   }) {
-    final resolvedLocaleMessages =
-        localeMessages ?? _messagesForLocale(options.locale) ?? _messages;
     return MessageResolver(
-      localeMessages: resolvedLocaleMessages,
+      localeMessages: localeMessages ?? _messages,
       globalMessages: globalMessages ?? _globalMessages,
     );
-  }
-
-  static ValtixMessages? _messagesForLocale(String? locale) {
-    if (locale == null) return null;
-    return ValtixBuiltInMessages.forLocale(locale);
   }
 }

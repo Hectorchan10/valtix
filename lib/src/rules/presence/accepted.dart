@@ -8,6 +8,7 @@ import '../rule_context.dart';
 /// Accepted values: `true`, `1`, `'1'`, `'true'`, `'yes'`, `'on'`
 /// (string comparisons are case-insensitive).
 class Accepted extends Rule {
+  /// Creates a [Accepted] rule.
   const Accepted({super.message});
 
   static const Set<String> _acceptedStrings = {'1', 'true', 'yes', 'on'};

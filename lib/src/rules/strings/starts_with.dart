@@ -9,6 +9,7 @@ import '../rule_context.dart';
 class StartsWith extends Rule {
   final String prefix;
 
+  /// Creates a [StartsWith] rule.
   const StartsWith(this.prefix, {super.message});
 
   @override

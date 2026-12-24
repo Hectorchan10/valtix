@@ -7,6 +7,7 @@ import '../rule_context.dart';
 ///
 /// Returns `true` for `null`, `false` for non-string values.
 class Lowercase extends Rule {
+  /// Creates a [Lowercase] rule.
   const Lowercase({super.message});
 
   @override

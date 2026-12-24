@@ -9,6 +9,7 @@ import '../rule_context.dart';
 class Contains extends Rule {
   final String needle;
 
+  /// Creates a [Contains] rule.
   const Contains(this.needle, {super.message});
 
   @override

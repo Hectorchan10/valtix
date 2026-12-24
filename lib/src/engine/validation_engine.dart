@@ -14,6 +14,7 @@ import 'validation_options.dart';
 /// This engine is independent from rule implementations and from code
 /// generation. Adapters/annotations can build [FieldValidation] inputs.
 class ValidationEngine {
+  /// Creates a [ValidationEngine].
   const ValidationEngine();
 
   /// Validates [fields] asynchronously.
@@ -43,10 +44,11 @@ class ValidationEngine {
       final isNullable = _hasNullableRule(rules);
 
       for (final rule in rules) {
-        if (field.value == null && isNullable && rule.name != 'nullable') {
-          continue;
-        }
-        if (field.value == null && !rule.validatesNull) {
+        if (_shouldSkipRule(
+          value: field.value,
+          isNullable: isNullable,
+          rule: rule,
+        )) {
           continue;
         }
 
@@ -101,10 +103,11 @@ class ValidationEngine {
       final isNullable = _hasNullableRule(rules);
 
       for (final rule in rules) {
-        if (field.value == null && isNullable && rule.name != 'nullable') {
-          continue;
-        }
-        if (field.value == null && !rule.validatesNull) {
+        if (_shouldSkipRule(
+          value: field.value,
+          isNullable: isNullable,
+          rule: rule,
+        )) {
           continue;
         }
 
@@ -162,6 +165,16 @@ class ValidationEngine {
     for (final rule in rules) {
       if (rule.name == 'nullable') return true;
     }
+    return false;
+  }
+
+  bool _shouldSkipRule({
+    required Object? value,
+    required bool isNullable,
+    required Rule rule,
+  }) {
+    if (value == null && isNullable && rule.name != 'nullable') return true;
+    if (value == null && !rule.validatesNull) return true;
     return false;
   }
 

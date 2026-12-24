@@ -8,6 +8,7 @@ import '../rule_context.dart';
 /// By itself this rule always passes. The validation engine treats a nullable
 /// field whose value is `null` as valid and skips subsequent rules.
 class Nullable extends Rule {
+  /// Creates a [Nullable] rule.
   const Nullable({super.message});
 
   @override

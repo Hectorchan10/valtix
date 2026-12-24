@@ -9,6 +9,7 @@ class RuleContext {
   /// The full set of field values available for cross-field validation.
   final Map<String, Object?> data;
 
+  /// Creates a [RuleContext].
   const RuleContext({required this.attribute, this.data = const {}});
 
   /// Returns the value of another field, or `null` if it is not present.

@@ -3,12 +3,9 @@
 /// These options apply only to the current validation call and never mutate
 /// global [Valtix] configuration.
 class ValidationOptions {
-  /// Locale code to use for built-in messages (e.g. `en`, `es`).
+  /// When true, stops validation at the first failing rule.
   ///
-  /// When null, the globally configured locale is used.
-  final String? locale;
-
-  /// When true, stops validating a field after its first failing rule.
+  /// No further rules or fields are evaluated after the first failure.
   final bool stopOnFirstError;
 
   /// If provided, only these field names are validated.
@@ -17,8 +14,8 @@ class ValidationOptions {
   /// Field names to skip during validation.
   final List<String>? except;
 
+  /// Creates [ValidationOptions].
   const ValidationOptions({
-    this.locale,
     this.stopOnFirstError = false,
     this.only,
     this.except,
@@ -41,16 +38,18 @@ class ValidationOptions {
 
   /// Returns a copy with the given values replaced.
   ValidationOptions copyWith({
-    String? locale,
     bool? stopOnFirstError,
     List<String>? only,
     List<String>? except,
   }) {
     return ValidationOptions(
-      locale: locale ?? this.locale,
       stopOnFirstError: stopOnFirstError ?? this.stopOnFirstError,
       only: only ?? this.only,
       except: except ?? this.except,
     );
   }
+
+  @override
+  String toString() =>
+      'ValidationOptions(stopOnFirstError: $stopOnFirstError, only: $only, except: $except)';
 }

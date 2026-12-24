@@ -11,6 +11,7 @@ import '../rule_context.dart';
 ///
 /// Returns `true` for `null`.
 class Date extends Rule {
+  /// Creates a [Date] rule.
   const Date({super.message});
 
   static final RegExp _isoDatePrefix = RegExp(r'^(\d{4})-(\d{2})-(\d{2})');

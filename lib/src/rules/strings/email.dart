@@ -8,6 +8,7 @@ import '../rule_context.dart';
 /// Uses a pragmatic regular expression suitable for common email formats.
 /// Returns `true` for `null`, `false` for non-string values.
 class Email extends Rule {
+  /// Creates a [Email] rule.
   const Email({super.message});
 
   static final RegExp _pattern = RegExp(

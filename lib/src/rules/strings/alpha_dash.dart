@@ -8,6 +8,7 @@ import '../rule_context.dart';
 ///
 /// Returns `true` for `null`, `false` for non-string values.
 class AlphaDash extends Rule {
+  /// Creates a [AlphaDash] rule.
   const AlphaDash({super.message});
 
   static final RegExp _pattern = RegExp(r'^[a-zA-Z0-9_-]+$');

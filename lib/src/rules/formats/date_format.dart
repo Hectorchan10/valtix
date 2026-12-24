@@ -13,6 +13,7 @@ import '../rule_context.dart';
 class DateFormat extends Rule {
   final String format;
 
+  /// Creates a [DateFormat] rule.
   const DateFormat(this.format, {super.message});
 
   @override
@@ -25,6 +26,8 @@ class DateFormat extends Rule {
   Map<String, Object?> get parameters => {'format': format};
 
   static final RegExp _tokenPattern = RegExp(r'yyyy|yy|MM|dd|HH|mm|ss');
+  static final Map<String, _CompiledDateFormat?> _compiledCache =
+      <String, _CompiledDateFormat?>{};
 
   @override
   FutureOr<bool> validate(Object? value, {RuleContext? context}) {
@@ -36,43 +39,51 @@ class DateFormat extends Rule {
   }
 
   static Map<String, int>? _parse(String input, String format) {
-    final tokenMatches = _tokenPattern.allMatches(format).toList();
-    if (tokenMatches.isEmpty) return null;
+    final compiled = _compile(format);
+    if (compiled == null) return null;
 
-    var regex = '^';
-    var last = 0;
-    final groups = <String>[];
-
-    for (final match in tokenMatches) {
-      regex += RegExp.escape(format.substring(last, match.start));
-      final token = match.group(0)!;
-      groups.add(token);
-      regex += switch (token) {
-        'yyyy' => r'(\d{4})',
-        'yy' => r'(\d{2})',
-        'MM' => r'(\d{2})',
-        'dd' => r'(\d{2})',
-        'HH' => r'(\d{2})',
-        'mm' => r'(\d{2})',
-        'ss' => r'(\d{2})',
-        _ => RegExp.escape(token),
-      };
-      last = match.end;
-    }
-    regex += RegExp.escape(format.substring(last));
-    regex += r'$';
-
-    final re = RegExp(regex);
-    final m = re.firstMatch(input);
+    final m = compiled.regex.firstMatch(input);
     if (m == null) return null;
 
     final values = <String, int>{};
-    for (var i = 0; i < groups.length; i++) {
+    for (var i = 0; i < compiled.groups.length; i++) {
       final raw = m.group(i + 1);
       if (raw == null) return null;
-      values[groups[i]] = int.parse(raw);
+      values[compiled.groups[i]] = int.parse(raw);
     }
     return values;
+  }
+
+  static _CompiledDateFormat? _compile(String format) {
+    return _compiledCache.putIfAbsent(format, () {
+      final tokenMatches = _tokenPattern.allMatches(format).toList();
+      if (tokenMatches.isEmpty) return null;
+
+      var regex = '^';
+      var last = 0;
+      final groups = <String>[];
+
+      for (final match in tokenMatches) {
+        regex += RegExp.escape(format.substring(last, match.start));
+        final token = match.group(0)!;
+        groups.add(token);
+        regex += switch (token) {
+          'yyyy' => r'(\d{4})',
+          'yy' => r'(\d{2})',
+          'MM' => r'(\d{2})',
+          'dd' => r'(\d{2})',
+          'HH' => r'(\d{2})',
+          'mm' => r'(\d{2})',
+          'ss' => r'(\d{2})',
+          _ => RegExp.escape(token),
+        };
+        last = match.end;
+      }
+      regex += RegExp.escape(format.substring(last));
+      regex += r'$';
+
+      return _CompiledDateFormat(RegExp(regex), List.unmodifiable(groups));
+    });
   }
 
   static bool _isValidDate(Map<String, int> parts) {
@@ -98,4 +109,11 @@ class DateFormat extends Rule {
         dt.minute == minute &&
         dt.second == second;
   }
+}
+
+class _CompiledDateFormat {
+  final RegExp regex;
+  final List<String> groups;
+
+  const _CompiledDateFormat(this.regex, this.groups);
 }

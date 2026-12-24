@@ -7,6 +7,7 @@ import '../rule_context.dart';
 ///
 /// Returns `true` for `null`, `false` for non-string values.
 class Url extends Rule {
+  /// Creates a [Url] rule.
   const Url({
     this.schemes = const ['http', 'https'],
     this.requireHost = true,

@@ -155,37 +155,6 @@ void main() {
       expect(bad.errorDetailsFor('emailConfirmation').single.rule, 'same');
     });
 
-    test('idiomas diferentes en validaciones simultáneas', () async {
-      Valtix.resetMessages();
-      Valtix.configure(locale: 'en');
-
-      final esFuture = const RegisterData(
-        name: 'Da',
-        email: 'bad',
-        password: 'weak',
-      ).validate(options: const ValidationOptions(locale: 'es'));
-
-      final enFuture = const RegisterData(
-        name: 'Da',
-        email: 'bad',
-        password: 'weak',
-      ).validate(options: const ValidationOptions(locale: 'en'));
-
-      final results = await Future.wait([esFuture, enFuture]);
-      final es = results[0];
-      final en = results[1];
-
-      expect(
-        es.errorsFor('email').single,
-        'El campo email debe ser un correo electrónico válido.',
-      );
-      expect(
-        en.errorsFor('email').single,
-        'The email field must be a valid email address.',
-      );
-      // global config unchanged
-      expect(Valtix.localeName, 'en');
-    });
 
     test('mensajes personalizados por campo se mantienen', () async {
       // Uses field-level custom message from annotations_test.dart model style.
@@ -376,28 +345,5 @@ void main() {
       Valtix.resetMessages();
     });
 
-    test('locale por llamada no muta configuración global', () async {
-      Valtix.resetMessages();
-      Valtix.configure(locale: 'en');
-
-      await const RegisterData(
-        name: 'Da',
-        email: 'bad',
-        password: 'weak',
-      ).validate(options: const ValidationOptions(locale: 'es'));
-
-      final after = await const RegisterData(
-        name: 'Da',
-        email: 'bad',
-        password: 'weak',
-      ).validate();
-
-      expect(
-        after.errorsFor('email').single,
-        'The email field must be a valid email address.',
-      );
-      expect(Valtix.localeName, 'en');
-      Valtix.resetMessages();
-    });
   });
 }

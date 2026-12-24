@@ -4,6 +4,12 @@ version: 0.1.0
 repository: https://github.com/Hectorchan10/valtix
 homepage: https://github.com/Hectorchan10/valtix
 issue_tracker: https://github.com/Hectorchan10/valtix/issues
+topics:
+  - validation
+  - forms
+  - annotations
+  - codegen
+  - dart
 
 environment:
   sdk: ^3.13.0

@@ -11,6 +11,7 @@ import '../rule_context.dart';
 /// - an empty [Iterable]
 /// - an empty [Map]
 class Required extends Rule {
+  /// Creates a [Required] rule.
   const Required({super.message});
 
   @override

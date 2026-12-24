@@ -8,6 +8,7 @@ import '../rule_context.dart';
 /// If the field is not present in the context data, this rule passes.
 /// If present, the value follows the same "empty" definition as [Required].
 class Filled extends Rule {
+  /// Creates a [Filled] rule.
   const Filled({super.message});
 
   @override

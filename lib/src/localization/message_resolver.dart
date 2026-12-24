@@ -16,6 +16,7 @@ class MessageResolver {
   /// Global custom messages keyed by rule name.
   final Map<String, String> globalMessages;
 
+  /// Creates a [MessageResolver].
   const MessageResolver({
     this.localeMessages = ValtixMessages.empty,
     this.globalMessages = const {},
@@ -36,12 +37,26 @@ class MessageResolver {
     Map<String, Object?> extraParameters = const {},
   }) {
     final template = _selectTemplate(rule, fieldMessages);
-    final parameters = <String, Object?>{
-      ...rule.parameters,
-      ...extraParameters,
-      'attribute': attribute,
-      'value': value,
-    };
+    final ruleParams = rule.parameters;
+    final hasRuleParams = ruleParams.isNotEmpty;
+    final hasExtraParams = extraParameters.isNotEmpty;
+    final Map<String, Object?> parameters;
+    if (!hasRuleParams && !hasExtraParams) {
+      parameters = <String, Object?>{'attribute': attribute, 'value': value};
+    } else if (!hasExtraParams) {
+      parameters = <String, Object?>{
+        ...ruleParams,
+        'attribute': attribute,
+        'value': value,
+      };
+    } else {
+      parameters = <String, Object?>{
+        ...ruleParams,
+        ...extraParameters,
+        'attribute': attribute,
+        'value': value,
+      };
+    }
     return interpolate(template, parameters);
   }
 
@@ -61,13 +76,14 @@ class MessageResolver {
     return rule.message;
   }
 
+  static final RegExp _placeholder = RegExp(r':([a-zA-Z_][a-zA-Z0-9_]*)');
+
   /// Replaces `:key` placeholders in [template] with parameter values.
   ///
   /// Unknown placeholders are left intact.
   static String interpolate(String template, Map<String, Object?> parameters) {
-    return template.replaceAllMapped(RegExp(r':([a-zA-Z_][a-zA-Z0-9_]*)'), (
-      match,
-    ) {
+    if (!template.contains(':')) return template;
+    return template.replaceAllMapped(_placeholder, (match) {
       final key = match.group(1)!;
       if (!parameters.containsKey(key)) return match.group(0)!;
       final value = parameters[key];

@@ -9,6 +9,7 @@ import '../rule_context.dart';
 class EndsWith extends Rule {
   final String suffix;
 
+  /// Creates a [EndsWith] rule.
   const EndsWith(this.suffix, {super.message});
 
   @override

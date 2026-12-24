@@ -8,6 +8,7 @@ import '../rule_context.dart';
 /// This rule requires a [RuleContext] with the data map. If no context is
 /// available, it returns `false` because presence cannot be confirmed.
 class Present extends Rule {
+  /// Creates a [Present] rule.
   const Present({super.message});
 
   @override

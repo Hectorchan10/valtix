@@ -10,11 +10,16 @@ import '../rule_context.dart';
 class Ip extends Rule {
   final int? version;
 
+  /// Creates an [Ip] rule.
+  ///
+  /// When [version] is null, both IPv4 and IPv6 are accepted.
   const Ip({this.version, super.message});
 
-  const Ip.v4() : version = 4;
+  /// Creates an [Ip] rule that accepts only IPv4 addresses.
+  const Ip.v4({super.message}) : version = 4;
 
-  const Ip.v6() : version = 6;
+  /// Creates an [Ip] rule that accepts only IPv6 addresses.
+  const Ip.v6({super.message}) : version = 6;
 
   static final RegExp _ipv4 = RegExp(
     r'^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$',
@@ -81,8 +86,10 @@ class Ip extends Rule {
     return groups.every(_isHextet);
   }
 
+  static final RegExp _hextetPattern = RegExp(r'^[0-9a-fA-F]+$');
+
   static bool _isHextet(String value) {
     if (value.isEmpty || value.length > 4) return false;
-    return RegExp(r'^[0-9a-fA-F]+$').hasMatch(value);
+    return _hextetPattern.hasMatch(value);
   }
 }
