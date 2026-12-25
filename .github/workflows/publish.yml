@@ -1,144 +1,59 @@
-
-name: Release & Publish
+name: Publish
 
 on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version to release (e.g. 0.1.1)'
-        required: true
-        type: string
+  push:
+    tags:
+      - 'v*'
 
 permissions:
-  contents: write
+  contents: read
   id-token: write
 
 jobs:
-  release:
-    name: Create Release
-    runs-on: ubuntu-latest
-
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          token: ${{ github.token }}
-          fetch-depth: 0
-
-      - name: Setup Dart
-        uses: dart-lang/setup-dart@v1
-        with:
-          sdk: stable
-
-      - name: Validate version
-        id: version
-        shell: bash
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
-        run: |
-          VERSION="${INPUT_VERSION#v}"
-
-          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "Invalid version: $VERSION"
-            exit 1
-          fi
-
-          git fetch --tags
-
-          if git rev-parse "refs/tags/v$VERSION" >/dev/null 2>&1; then
-            echo "Tag v$VERSION already exists"
-            exit 1
-          fi
-
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Update version files
-        shell: bash
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
-
-          sed -i "s/const String valtixVersion = '.*';/const String valtixVersion = '$VERSION';/" lib/src/version.dart
-
-          sed -i "s/valtix: \^[0-9][0-9A-Za-z.+-]*/valtix: ^$VERSION/" README.md
-
-          grep '^version:' pubspec.yaml
-          grep 'valtixVersion' lib/src/version.dart
-
-      - name: Install dependencies
-        run: dart pub get
-
-      - name: Analyze
-        run: dart analyze
-
-      - name: Test
-        run: dart test
-
-      - name: Commit and tag
-        shell: bash
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add pubspec.yaml lib/src/version.dart README.md
-
-          if ! git diff --cached --quiet; then
-            git commit -m "release: v$VERSION"
-          fi
-
-          git tag -a "v$VERSION" -m "Release v$VERSION"
-
-      - name: Push release
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          git push origin HEAD:${GITHUB_REF_NAME}
-          git push origin "v$VERSION"
-
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          gh release create "v$VERSION" \
-            --title "Valtix v$VERSION" \
-            --generate-notes
-
   publish:
     name: Publish to pub.dev
-    needs: release
     runs-on: ubuntu-latest
 
-    permissions:
-      contents: read
-      id-token: write
-
     steps:
-      - name: Checkout release tag
+      - name: Checkout tag
         uses: actions/checkout@v4
         with:
-          ref: v${{ needs.release.outputs.version }}
+          ref: ${{ github.ref }}
 
       - name: Setup Dart
         uses: dart-lang/setup-dart@v1
         with:
           sdk: stable
 
+      - name: Validate tag and version
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid tag format: '$TAG' (expected vX.Y.Z)" >&2
+            exit 1
+          fi
+
+          VERSION="${TAG#v}"
+          PUBSPEC_VERSION="$(grep '^version:' pubspec.yaml | awk '{print $2}')"
+
+          if [ "$PUBSPEC_VERSION" != "$VERSION" ]; then
+            echo "Version mismatch: tag is $VERSION but pubspec.yaml is $PUBSPEC_VERSION" >&2
+            exit 1
+          fi
+
+          DART_VERSION="$(grep "valtixVersion = '" lib/src/version.dart | sed -E "s/.*'([^']+)'.*/\1/")"
+          if [ "$DART_VERSION" != "$VERSION" ]; then
+            echo "Version mismatch: tag is $VERSION but lib/src/version.dart is $DART_VERSION" >&2
+            exit 1
+          fi
+
+          echo "Tag/version validated: $VERSION"
+
       - name: Install dependencies
         run: dart pub get
-
-      - name: Verify version
-        env:
-          VERSION: ${{ needs.release.outputs.version }}
-        run: |
-          echo "Publishing Valtix v$VERSION"
-          grep "^version: $VERSION$" pubspec.yaml
 
       - name: Analyze
         run: dart analyze
