@@ -38,7 +38,7 @@ Valtix lets you declare validation rules with annotations and generates type-saf
 
 ```yaml
 dependencies:
-  valtix: ^0.1.0
+  valtix: ^0.1.1
 
 dev_dependencies:
   build_runner: ^2.4.0

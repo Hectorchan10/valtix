@@ -1,6 +1,6 @@
 name: valtix
 description: Typed, annotation-driven validation for Dart and Flutter with code generation, reusable rules, and localization.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/Hectorchan10/valtix
 homepage: https://github.com/Hectorchan10/valtix
 issue_tracker: https://github.com/Hectorchan10/valtix/issues
