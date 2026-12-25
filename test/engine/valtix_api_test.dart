@@ -72,10 +72,7 @@ void main() {
     });
 
     test('ValidationOptions.toString is readable', () {
-      const options = ValidationOptions(
-        stopOnFirstError: true,
-        only: ['a'],
-      );
+      const options = ValidationOptions(stopOnFirstError: true, only: ['a']);
       expect(options.toString(), contains('stopOnFirstError: true'));
       expect(options.toString(), contains('only: [a]'));
     });

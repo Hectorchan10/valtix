@@ -1,5 +1,15 @@
 ## 0.1.1
 
+- Refactor and polish core validation API and engine internals.
+- Improve localization/message resolution and loader behavior.
+- Improve generated extensions and `build_runner`/CLI tooling flow.
+- Add `valtix --version` and package version constant (`valtixVersion`).
+- Improve CLI error handling when running `build_runner`.
+- Refresh README and package documentation.
+- Add/update agent skill (`skills/valtix-usage`).
+- Add CI workflow (analyze, test, format, publish dry-run).
+- Add/fix tests for CLI version and validation behavior.
+
 ## 0.1.0
 
 - Initial release.

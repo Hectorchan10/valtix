@@ -1,0 +1,119 @@
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (e.g. 0.1.1, without v prefix)'
+        required: true
+        type: string
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+          fetch-depth: 0
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Validate version
+        shell: bash
+        run: |
+          VERSION="${{ inputs.version }}"
+          VERSION="${VERSION#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid version: $VERSION (expected e.g. 0.1.1)"
+            exit 1
+          fi
+          if git rev-parse "v$VERSION" >/dev/null 2>&1; then
+            echo "Tag v$VERSION already exists"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Update version files
+        shell: bash
+        run: |
+          sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
+          sed -i "s/const String valtixVersion = '.*';/const String valtixVersion = '$VERSION';/" lib/src/version.dart
+          sed -i "s/valtix: \^[0-9][0-9A-Za-z.+-]*/valtix: ^$VERSION/" README.md
+          echo "--- pubspec.yaml ---"
+          grep '^version:' pubspec.yaml
+          echo "--- lib/src/version.dart ---"
+          grep 'valtixVersion' lib/src/version.dart
+          echo "--- README.md ---"
+          grep 'valtix: \^' README.md | head -1
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Analyze
+        run: dart analyze
+
+      - name: Test
+        run: dart test
+
+      - name: Commit, tag and push
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pubspec.yaml lib/src/version.dart README.md
+          if git diff --cached --quiet; then
+            echo "No version file changes to commit."
+          else
+            git commit -m "release: v$VERSION"
+          fi
+          git tag "v$VERSION"
+          git push origin HEAD:${{ github.ref_name }}
+          git push origin "v$VERSION"
+
+  publish:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Set version from tag
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "Publishing version: $VERSION"
+          sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
+          sed -i "s/const String valtixVersion = '.*';/const String valtixVersion = '$VERSION';/" lib/src/version.dart
+          grep '^version:' pubspec.yaml
+          grep "valtixVersion" lib/src/version.dart
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Analyze
+        run: dart analyze
+
+      - name: Test
+        run: dart test
+
+      - name: Publish to pub.dev
+        run: dart pub publish --force

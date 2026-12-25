@@ -155,7 +155,6 @@ void main() {
       expect(bad.errorDetailsFor('emailConfirmation').single.rule, 'same');
     });
 
-
     test('mensajes personalizados por campo se mantienen', () async {
       // Uses field-level custom message from annotations_test.dart model style.
       final result = await Valtix.validateFields([
@@ -344,6 +343,5 @@ void main() {
       expect(result.errorCount, greaterThan(1));
       Valtix.resetMessages();
     });
-
   });
 }
