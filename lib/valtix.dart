@@ -26,7 +26,6 @@ export 'src/engine/valtix_schema.dart';
 // Presence rules
 export 'src/rules/presence/required.dart';
 export 'src/rules/presence/present.dart';
-export 'src/rules/presence/nullable.dart';
 export 'src/rules/presence/filled.dart';
 export 'src/rules/presence/accepted.dart';
 
@@ -64,3 +63,22 @@ export 'src/rules/formats/date_format.dart';
 export 'src/rules/formats/uuid.dart';
 export 'src/rules/formats/json.dart';
 export 'src/rules/formats/ip.dart';
+
+// File / image rules
+export 'src/rules/files/valtix_file.dart';
+export 'src/rules/files/memory_valtix_file.dart';
+export 'src/rules/files/valtix_file_resolver.dart';
+export 'src/rules/files/io_valtix_file.dart';
+export 'src/rules/files/file.dart';
+export 'src/rules/files/image.dart';
+export 'src/rules/files/mimes.dart';
+export 'src/rules/files/mimetypes.dart';
+export 'src/rules/files/extensions.dart';
+export 'src/rules/files/max_file_size.dart';
+export 'src/rules/files/min_file_size.dart';
+export 'src/rules/files/image_dimensions.dart';
+export 'src/rules/files/max_width.dart';
+export 'src/rules/files/min_width.dart';
+export 'src/rules/files/max_height.dart';
+export 'src/rules/files/min_height.dart';
+export 'src/rules/files/aspect_ratio.dart';

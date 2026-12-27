@@ -35,14 +35,25 @@ abstract class Rule {
 
   /// Whether this rule should run when the value is `null`.
   ///
-  /// Presence rules override this to return `true`.
+  /// Presence/content separation:
+  /// - Presence rules override this to return `true` so they can reject/accept
+  ///   missing or null values.
+  /// - Content/format/size rules should keep `false` (default) and will be
+  ///   skipped by the engine when the value is `null`.
   bool get validatesNull => false;
+
+  /// Whether this rule performs asynchronous validation.
+  ///
+  /// Async rules must override this to return `true` so [validateSync] can
+  /// fail fast without executing them.
+  bool get isAsync => false;
 
   /// Validates [value].
   ///
   /// Returns `true` when the value satisfies the rule, `false` otherwise.
   /// May return a [Future<bool>] for rules that need async work (e.g. remote
-  /// uniqueness checks); the engine will await it.
+  /// uniqueness checks); the engine will await it. Async rules must also
+  /// override [isAsync].
   ///
   /// Implementations must handle unsupported types gracefully by returning
   /// `false` (or `true` when the rule is not applicable by design), never by

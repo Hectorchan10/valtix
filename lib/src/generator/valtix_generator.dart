@@ -28,7 +28,9 @@ class ValtixGenerator extends Generator {
     final className = classElement.displayName;
     final adapterName = '_\$${className}ValtixAdapter';
 
-    final constructor = classElement.unnamedConstructor;
+    final constructor =
+        classElement.unnamedConstructor ??
+        classElement.constructors.where((c) => !c.isFactory).firstOrNull;
     final requiredParams = <String>{};
     if (constructor != null) {
       for (final param in constructor.formalParameters) {

@@ -1,7 +1,6 @@
 {
   "required": "El campo :attribute es obligatorio.",
   "present": "El campo :attribute debe estar presente.",
-  "nullable": "El campo :attribute puede ser nulo.",
   "filled": "El campo :attribute no debe estar vacío cuando esté presente.",
   "accepted": "El campo :attribute debe ser aceptado.",
   "min": "El campo :attribute debe tener al menos :min.",
@@ -32,5 +31,18 @@
   "json": "El campo :attribute debe ser una cadena JSON válida.",
   "ip": "El campo :attribute debe ser una dirección IP válida.",
   "ipv4": "El campo :attribute debe ser una dirección IPv4 válida.",
-  "ipv6": "El campo :attribute debe ser una dirección IPv6 válida."
+  "ipv6": "El campo :attribute debe ser una dirección IPv6 válida.",
+  "file": "El campo :attribute debe ser un archivo válido.",
+  "image": "El campo :attribute debe ser una imagen válida.",
+  "mimes": "El formato del archivo :attribute no está permitido.",
+  "mimetypes": "El tipo de archivo :attribute no está permitido.",
+  "extensions": "La extensión del archivo :attribute no está permitida.",
+  "max_file_size": "El archivo :attribute supera el tamaño máximo permitido de :max MB.",
+  "min_file_size": "El archivo :attribute no alcanza el tamaño mínimo de :min MB.",
+  "image_dimensions": "Las dimensiones de la imagen :attribute no son válidas.",
+  "max_width": "El ancho de la imagen :attribute supera el máximo permitido.",
+  "min_width": "El ancho de la imagen :attribute es inferior al mínimo permitido.",
+  "max_height": "La altura de la imagen :attribute supera el máximo permitido.",
+  "min_height": "La altura de la imagen :attribute es inferior al mínimo permitido.",
+  "aspect_ratio": "La proporción de la imagen :attribute no es válida."
 }

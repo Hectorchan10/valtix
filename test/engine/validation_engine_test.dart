@@ -14,10 +14,33 @@ class AsyncUniqueEmail extends Rule {
   String get message => 'The :attribute has already been taken.';
 
   @override
+  bool get isAsync => true;
+
+  @override
   FutureOr<bool> validate(Object? value, {RuleContext? context}) async {
     await Future<void>.delayed(const Duration(milliseconds: 1));
     if (value is! String) return false;
     return !taken.contains(value.toLowerCase());
+  }
+}
+
+class AsyncProbeRule extends Rule {
+  AsyncProbeRule(this.executed);
+  final List<String> executed;
+
+  @override
+  String get name => 'async_probe';
+
+  @override
+  String get message => 'probe';
+
+  @override
+  bool get isAsync => true;
+
+  @override
+  FutureOr<bool> validate(Object? value, {RuleContext? context}) async {
+    executed.add('executed');
+    return true;
   }
 }
 
@@ -149,34 +172,25 @@ void main() {
       expect(different.isValid, isFalse);
     });
 
-    test('nullable skips other rules when value is null', () async {
+    test(
+      'content rules are skipped on null when field is not required',
+      () async {
+        final result = await Valtix.validateFields([
+          const FieldValidation(
+            name: 'age',
+            value: null,
+            rules: [Integer(), Min(18)],
+          ),
+          const FieldValidation(name: 'email', value: null, rules: [Email()]),
+        ]);
+
+        expect(result.isValid, isTrue);
+      },
+    );
+
+    test('optional field without Required passes on null', () async {
       final result = await Valtix.validateFields([
-        const FieldValidation(
-          name: 'age',
-          value: null,
-          rules: [Nullable(), Integer(), Min(18)],
-        ),
-      ]);
-
-      expect(result.isValid, isTrue);
-    });
-
-    test('nullable does not skip when value is not null', () async {
-      final result = await Valtix.validateFields([
-        const FieldValidation(
-          name: 'age',
-          value: 10,
-          rules: [Nullable(), Integer(), Min(18)],
-        ),
-      ]);
-
-      expect(result.isValid, isFalse);
-      expect(result.errorsFor('age'), ['The age field must be at least 18.']);
-    });
-
-    test('non-presence rules are skipped on null without nullable', () async {
-      final result = await Valtix.validateFields([
-        const FieldValidation(name: 'email', value: null, rules: [Email()]),
+        const FieldValidation(name: 'nickname', value: null, rules: []),
       ]);
 
       expect(result.isValid, isTrue);
@@ -238,6 +252,21 @@ void main() {
         ]),
         throwsA(isA<StateError>()),
       );
+    });
+
+    test('validateSync does not execute async rule before detecting it', () {
+      final executed = <String>[];
+      expect(
+        () => Valtix.validateFieldsSync([
+          FieldValidation(
+            name: 'email',
+            value: 'a@b.com',
+            rules: [AsyncProbeRule(executed)],
+          ),
+        ]),
+        throwsA(isA<StateError>()),
+      );
+      expect(executed, isEmpty);
     });
 
     test('async validation supports async rules', () async {

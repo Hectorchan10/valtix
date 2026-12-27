@@ -41,14 +41,9 @@ class ValidationEngine {
       final context = RuleContext(attribute: field.name, data: data);
       final fieldErrors = <ValidationError>[];
       final rules = field.effectiveRules();
-      final isNullable = _hasNullableRule(rules);
 
       for (final rule in rules) {
-        if (_shouldSkipRule(
-          value: field.value,
-          isNullable: isNullable,
-          rule: rule,
-        )) {
+        if (_shouldSkipRule(value: field.value, rule: rule)) {
           continue;
         }
 
@@ -78,7 +73,7 @@ class ValidationEngine {
 
   /// Validates [fields] synchronously.
   ///
-  /// Throws [StateError] if any rule returns a [Future].
+  /// Throws [StateError] if any rule is async.
   ValidationResult validateSync(
     List<FieldValidation> fields, {
     ValtixMessages localeMessages = ValtixMessages.empty,
@@ -100,15 +95,16 @@ class ValidationEngine {
       final context = RuleContext(attribute: field.name, data: data);
       final fieldErrors = <ValidationError>[];
       final rules = field.effectiveRules();
-      final isNullable = _hasNullableRule(rules);
 
       for (final rule in rules) {
-        if (_shouldSkipRule(
-          value: field.value,
-          isNullable: isNullable,
-          rule: rule,
-        )) {
+        if (_shouldSkipRule(value: field.value, rule: rule)) {
           continue;
+        }
+        if (rule.isAsync) {
+          throw StateError(
+            'Rule "${rule.name}" on field "${field.name}" is async. '
+            'Use validate()/validateFields() for async rules.',
+          );
         }
 
         final result = rule.validate(field.value, context: context);
@@ -161,19 +157,7 @@ class ValidationEngine {
     return data;
   }
 
-  bool _hasNullableRule(List<Rule> rules) {
-    for (final rule in rules) {
-      if (rule.name == 'nullable') return true;
-    }
-    return false;
-  }
-
-  bool _shouldSkipRule({
-    required Object? value,
-    required bool isNullable,
-    required Rule rule,
-  }) {
-    if (value == null && isNullable && rule.name != 'nullable') return true;
+  bool _shouldSkipRule({required Object? value, required Rule rule}) {
     if (value == null && !rule.validatesNull) return true;
     return false;
   }

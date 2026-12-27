@@ -232,9 +232,8 @@ Valtix.configure(
 
 | Rule | Description |
 |---|---|
-| `Required()` | Value must be present and non-empty. |
-| `Present()` | Field must be present. |
-| `Nullable()` | Allows `null` values. |
+| `Required()` | Value must be present and non-empty (rejects `null`). |
+| `Present()` | Field must be present in the input data. |
 | `Filled()` | If present, the value must not be empty. |
 | `Accepted()` | Value must be accepted (e.g. `true`, `1`, `"yes"`). |
 
@@ -285,6 +284,64 @@ Valtix.configure(
 | `Json()` | Must be a valid JSON string. |
 | `Ip()` | Must be a valid IP address. |
 
+### Files and images
+
+File/image rules use `ValtixFile` (platform-agnostic). The core does not import `dart:io`.
+
+| Rule | Description |
+|---|---|
+| `File()` | Value must resolve to a valid file. |
+| `Image()` | Validates image by content signature (does not trust extension/MIME alone). |
+| `Mimes([...])` | Allowed file extensions (e.g. `jpg`, `png`, `pdf`). |
+| `Extensions([...])` | Allowed file extensions (explicit alias/style). |
+| `Mimetypes([...])` | Allowed declared MIME types (supports wildcards like `image/*`). |
+| `MaxFileSize(5)` | Max size in MB by default (`bytes`/`kilobytes`/`megabytes` constructors available). |
+| `MinFileSize(1)` | Min size in MB by default (`bytes`/`kilobytes`/`megabytes` constructors available). |
+| `ImageDimensions(...)` | Validates image dimensions (`minWidth`, `maxWidth`, `minHeight`, `maxHeight`, `width`, `height`). |
+| `MaxWidth(n)` / `MinWidth(n)` | Max/min image width in pixels. |
+| `MaxHeight(n)` / `MinHeight(n)` | Max/min image height in pixels. |
+| `AspectRatio(ratio, tolerance: 0.01)` | Validates width/height ratio (e.g. `16/9`). |
+
+Example:
+
+```dart
+@Valtix()
+class CreateProduct {
+  @Validate([Required(), Min(3), Max(100)])
+  final String name;
+
+  @Validate([
+    Required(),
+    Image(),
+    Mimes(['jpg', 'jpeg', 'png', 'webp']),
+    MaxFileSize(5),
+  ])
+  final ValtixFile image;
+
+  @Validate([File(), Mimes(['pdf']), MaxFileSize.megabytes(10)])
+  final ValtixFile? document;
+
+  const CreateProduct({required this.name, required this.image, this.document});
+}
+```
+
+Adapters:
+- `MemoryValtixFile` works on all platforms (bytes in memory).
+- `IoValtixFile.fromPath(...)` / `registerIoValtixFileAdapters()` for Dart/Flutter IO (conditional export; no `dart:io` in core).
+- `ValtixFileResolver.register(...)` for custom/framework upload types.
+
+Notes:
+- `Image()` / dimension/aspect rules are async rules (use `validate()`).
+- Declared MIME/extension can be spoofed; image validation inspects bytes.
+- Supported image signature detection: JPEG, PNG, GIF, WebP, BMP, TIFF, ICO, AVIF, HEIC/HEIF, SVG (content-checked). Dimension parsing is implemented for common formats (PNG/JPEG/GIF/BMP/WEBP); unsupported dimension formats fail validation.
+- Validation is not a malware/security scanner.
+
+### Migration from 0.1.1
+
+- Remove `Nullable()` usages. Use `T?` for optional fields and add `Required()` only when mandatory.
+- Content rules skip `null` by default; presence rules run on `null`.
+- Mark custom async rules with `isAsync => true` so `validateSync()` can detect them before execution.
+
 > Built-in locales shipped with Valtix: `en`, `es`.
 
 ## CLI
@@ -309,8 +366,9 @@ dart run valtix watch     # prepare + build_runner watch
 
 - Do **not** manually edit `*.valtix.dart` files — they are generated.
 - Non-nullable required constructor parameters are treated as required automatically.
+- Content rules skip `null` values by default; use `Required()` when a field must be present/non-empty. Presence rules (`Required`, `Present`, `Filled`, `Accepted`) run when applicable.
 - The generated extension is the primary API. A `registerXValtixAdapter()` helper is also generated for `Valtix.validate<X>(...)` usage.
-- See `example/valtix_example.dart` for a runnable example.
+- `Nullable()` was removed. Use Dart's nullable types (`String?`) for optional fields and `Required()` when the field is mandatory.
 
 ## License
 

@@ -36,7 +36,8 @@ Notes:
 - Do not manually edit `*.valtix.dart`.
 - Add `part '<file>.valtix.dart';` or run `dart run valtix prepare`.
 - Non-nullable required constructor params are auto-treated as required (do not write `Required()` for them).
-- Nullable/optional fields are not auto-required; use `Required()` only when you explicitly need the rule.
+- Optional/nullable Dart fields are not auto-required; use `Required()` only when you explicitly need the rule.
+- Content rules skip `null` values by default; presence rules (`Required`, `Present`, `Filled`, `Accepted`) run on `null` when applicable.
 
 ## Generate / CLI
 
@@ -68,7 +69,6 @@ Per-call options:
 ```dart
 await user.validate(
   options: const ValidationOptions(
-    locale: 'es',
     stopOnFirstError: true,
     only: ['email'],
     except: ['name'],
@@ -85,7 +85,6 @@ All rules accept optional `message:`.
 
 ### Presence
 - `Required()` — value must not be null/empty (strings/lists/maps: not empty).
-- `Nullable()` — allows null; when null, remaining rules are skipped.
 - `Present()` — field must be present in input (uses `FieldValidation.isPresent`).
 - `Filled()` — if present, value must not be empty.
 - `Accepted()` — accepted truthy value (`true`, `1`, `'1'`, `'true'`, `'yes'`, `'on'`).
@@ -94,7 +93,7 @@ All rules accept optional `message:`.
 @Validate([Required()])
 final String name;
 
-@Validate([Nullable(), Min(18)])
+@Validate([Min(18)]) // optional/nullable: null is allowed, non-null is validated
 final int? age;
 ```
 
@@ -166,6 +165,20 @@ final String id;
 
 @Validate([Ip.v4()])
 final String ip;
+```
+
+### Files / images
+Use `ValtixFile` values (`MemoryValtixFile`, `IoValtixFile.fromPath()`, or custom adapters).
+- `File()` — resolvable/valid file.
+- `Image()` — validates image by content signature (async).
+- `Mimes([...])` / `Extensions([...])` — allowed extensions.
+- `Mimetypes([...])` — allowed declared MIME types.
+- `MaxFileSize(5)` / `MinFileSize(1)` — default unit MB (`.bytes()/.kilobytes()/.megabytes()` available).
+- `ImageDimensions(minWidth:..., maxWidth:..., minHeight:..., maxHeight:..., width:..., height:...)` (async).
+
+```dart
+@Validate([Required(), Image(), Mimes(['jpg', 'png']), MaxFileSize(5)])
+final ValtixFile avatar;
 ```
 
 ## Custom rules

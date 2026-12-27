@@ -10,7 +10,6 @@ class ValtixBuiltInMessages {
   static const en = ValtixMessages({
     'required': 'The :attribute field is required.',
     'present': 'The :attribute field must be present.',
-    'nullable': 'The :attribute field may be null.',
     'filled': 'The :attribute field must not be empty when present.',
     'accepted': 'The :attribute field must be accepted.',
     'min': 'The :attribute field must be at least :min.',
@@ -42,12 +41,25 @@ class ValtixBuiltInMessages {
     'ip': 'The :attribute field must be a valid IP address.',
     'ipv4': 'The :attribute field must be a valid IPv4 address.',
     'ipv6': 'The :attribute field must be a valid IPv6 address.',
+    'file': 'The :attribute field must be a valid file.',
+    'image': 'The :attribute field must be a valid image.',
+    'mimes': 'The :attribute field must be a file of type: :values.',
+    'mimetypes': 'The :attribute field must be a file of type: :values.',
+    'extensions':
+        'The :attribute field must have one of these extensions: :values.',
+    'max_file_size': 'The :attribute field must not be larger than :max MB.',
+    'min_file_size': 'The :attribute field must be at least :min MB.',
+    'image_dimensions': 'The :attribute field has invalid image dimensions.',
+    'max_width': 'The :attribute field width must not be greater than :max.',
+    'min_width': 'The :attribute field width must be at least :min.',
+    'max_height': 'The :attribute field height must not be greater than :max.',
+    'min_height': 'The :attribute field height must be at least :min.',
+    'aspect_ratio': 'The :attribute field aspect ratio is invalid.',
   }, locale: 'en');
 
   static const es = ValtixMessages({
     'required': 'El campo :attribute es obligatorio.',
     'present': 'El campo :attribute debe estar presente.',
-    'nullable': 'El campo :attribute puede ser nulo.',
     'filled': 'El campo :attribute no debe estar vacío cuando esté presente.',
     'accepted': 'El campo :attribute debe ser aceptado.',
     'min': 'El campo :attribute debe tener al menos :min.',
@@ -79,6 +91,25 @@ class ValtixBuiltInMessages {
     'ip': 'El campo :attribute debe ser una dirección IP válida.',
     'ipv4': 'El campo :attribute debe ser una dirección IPv4 válida.',
     'ipv6': 'El campo :attribute debe ser una dirección IPv6 válida.',
+    'file': 'El campo :attribute debe ser un archivo válido.',
+    'image': 'El campo :attribute debe ser una imagen válida.',
+    'mimes': 'El formato del archivo :attribute no está permitido.',
+    'mimetypes': 'El tipo de archivo :attribute no está permitido.',
+    'extensions': 'La extensión del archivo :attribute no está permitida.',
+    'max_file_size':
+        'El archivo :attribute supera el tamaño máximo permitido de :max MB.',
+    'min_file_size':
+        'El archivo :attribute no alcanza el tamaño mínimo de :min MB.',
+    'image_dimensions':
+        'Las dimensiones de la imagen :attribute no son válidas.',
+    'max_width': 'El ancho de la imagen :attribute supera el máximo permitido.',
+    'min_width':
+        'El ancho de la imagen :attribute es inferior al mínimo permitido.',
+    'max_height':
+        'La altura de la imagen :attribute supera el máximo permitido.',
+    'min_height':
+        'La altura de la imagen :attribute es inferior al mínimo permitido.',
+    'aspect_ratio': 'La proporción de la imagen :attribute no es válida.',
   }, locale: 'es');
 
   static final Map<String, ValtixMessages> locales = {'en': en, 'es': es};

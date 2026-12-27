@@ -244,7 +244,7 @@ void main() {
       final result = await const ProfileData().validate();
       expect(result.hasError('username'), isTrue);
       expect(result.errorDetailsFor('username').first.rule, 'required');
-      // email/emailConfirmation have no Required and are nullable by absence
+      // email/emailConfirmation have no Required and are optional by absence
       expect(result.hasError('email'), isFalse);
     });
 

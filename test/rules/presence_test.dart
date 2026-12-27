@@ -73,25 +73,6 @@ void main() {
     });
   });
 
-  group('Nullable', () {
-    const rule = Nullable();
-
-    test('passes for null', () {
-      expect(rule.validate(null), isTrue);
-    });
-
-    test('passes for any value', () {
-      expect(rule.validate(''), isTrue);
-      expect(rule.validate(0), isTrue);
-      expect(rule.validate([]), isTrue);
-    });
-
-    test('has expected metadata', () {
-      expect(rule.name, 'nullable');
-      expect(rule.validatesNull, isTrue);
-    });
-  });
-
   group('Filled', () {
     const rule = Filled();
 
